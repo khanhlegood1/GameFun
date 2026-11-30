@@ -237,6 +237,43 @@ def inv_ratification_is_not_a_signature(items: list[dict], data: dict) -> None:
                   f"{i.get('id')}: được phê chuẩn nhưng không có tệp — không phê chuẩn được thứ không đọc được")
 
 
+def inv_every_action_has_a_goal(items: list[dict], data: dict) -> None:
+    """(10) Mỗi việc phải trả lời được "việc này phục vụ mục tiêu nào".
+
+    Paperclip (MIT, `paperclipai/paperclip`) gọi đây là *goal hierarchy* — một
+    trong sáu thứ nó coi là khác biệt so với phần mềm quản lý việc thường:
+    "align to goals — agents see how their work serves the bigger mission".
+
+    Đo được trước khi viết (docs/50 §1): **13/13 việc** của dự án không trỏ tới
+    module nào. Bảng điều khiển nói rất rõ *việc gì* nhưng không nói được *để
+    làm gì* — nên không ai trả lời được "bỏ M08 đi thì mất gì".
+
+    Và mục tiêu KHÔNG được bịa: nó phải là một module **đã có** trong
+    `docs/06-implementation-roadmap.md`. Một hệ mục tiêu tự đặt là một hệ không
+    kiểm được.
+    """
+    road = (ROOT / "docs" / "06-implementation-roadmap.md")
+    declared = set()
+    if road.exists():
+        declared = set(re.findall(r"M0[0-9]|M[1-9][0-9]", road.read_text(encoding="utf-8")))
+    check(bool(declared), "docs/06 không còn khai module M01→M09 — không kiểm được mục tiêu")
+    goals = data.get("goals") or {}
+    check(bool(goals), "pm/action-register.json thiếu `goals` — mọi việc sẽ không có mục tiêu")
+    for gid in goals:
+        check(gid in declared,
+              f"mục tiêu {gid!r} không có trong docs/06 — mục tiêu tự đặt là mục tiêu không kiểm được")
+
+    for a in data.get("actions") or []:
+        g = a.get("goal")
+        check(bool(g), f"[{a.get('id')}]: thiếu `goal` — việc không có mục tiêu là việc không ai "
+                       "trả lời được 'để làm gì'")
+        if g:
+            check(g in goals, f"[{a.get('id')}]: `goal` = {g!r} không có trong sổ mục tiêu")
+        check(bool((a.get("goal_basis") or "").strip()),
+              f"[{a.get('id')}]: thiếu `goal_basis` — một cách gán mục tiêu không có căn cứ "
+              "là một cách gán tuỳ ý")
+
+
 def inv_task_numbers_match_data(items: list[dict], data: dict) -> None:
     """(8) Con số trong TIÊU ĐỀ một việc phải khớp dữ liệu thật.
 
@@ -342,6 +379,7 @@ def selftest() -> int:
         inv_role_holder_is_not_a_signature(d["adr"]["items"], d.get("people") or {})
         inv_task_numbers_match_data(d["adr"]["items"], d)
         inv_ratification_is_not_a_signature(d["adr"]["items"], d)
+        inv_every_action_has_a_goal(d["adr"]["items"], d)
         red = bool(FAILS)
         FAILS, PASSES = [], 0
         cases.append((label, red == must_red))
@@ -444,6 +482,27 @@ def selftest() -> int:
 
     run(ratification_without_date,
         "P9 phê chuẩn không có ngày → đỏ", True)
+    def action_without_goal(d):
+        a = next((x for x in d["actions"] if x.get("goal")), None)
+        if a is None:
+            raise AssertionError("corpus không còn việc nào có goal — P10 vô nghĩa")
+        a["goal"] = ""
+
+    run(action_without_goal, "P10 việc không có mục tiêu → đỏ", True)
+
+    def invented_goal(d):
+        # Mục tiêu tự đặt (không có trong docs/06) — đúng cám dỗ khi áp một hệ
+        # mục tiêu từ ngoài vào: đặt tên mới nghe hợp lý thay vì dùng cái đã có.
+        d["goals"]["G-SOLANA"] = "Solana"
+        d["actions"][0]["goal"] = "G-SOLANA"
+
+    run(invented_goal, "P11 mục tiêu bịa, không có trong docs/06 → đỏ", True)
+
+    def goal_without_basis(d):
+        a = next((x for x in d["actions"] if x.get("goal")), None)
+        a["goal_basis"] = ""
+
+    run(goal_without_basis, "P12 gán mục tiêu mà không có căn cứ → đỏ", True)
     run(phantom_file, "P4 ADR trỏ tới tệp không tồn tại → đỏ", True)
     run(lambda d: None, "P0 đối chứng: data.json gốc → xanh", False)
 
@@ -453,13 +512,13 @@ def selftest() -> int:
     if ok != len(cases):
         print(f"PORTAL SELFTEST: FAIL — {ok}/{len(cases)}")
         return 1
-    print(f"PORTAL SELFTEST: PASS — {len(cases)}/{len(cases)} (1 đối chứng + 9 phép phá)")
+    print(f"PORTAL SELFTEST: PASS — {len(cases)}/{len(cases)} (1 đối chứng + 12 phép phá)")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="portal/ phải khớp repo, và không được ký khống.")
-    ap.add_argument("--selftest", action="store_true", help="9 phép phá + đối chứng (CI)")
+    ap.add_argument("--selftest", action="store_true", help="12 phép phá + đối chứng (CI)")
     ap.add_argument("--audit", action="store_true", help="in bảng chiếu")
     args = ap.parse_args(argv)
 
@@ -486,6 +545,7 @@ def main(argv: list[str] | None = None) -> int:
         lambda: inv_role_holder_is_not_a_signature(data["adr"]["items"], data.get("people") or {}),
         lambda: inv_task_numbers_match_data(data["adr"]["items"], data),
         lambda: inv_ratification_is_not_a_signature(data["adr"]["items"], data),
+        lambda: inv_every_action_has_a_goal(data["adr"]["items"], data),
         inv_page_wiring,
     ]
     for inv in INVARIANTS:
