@@ -119,6 +119,7 @@ function derive(d) {
   const adr = d.adr.items.map((i) => ({ ...i, isSigned: i.display_state === "accepted" }));
   return {
     today, rows, open, byId, blocks, blockedBy, roots,
+    goals: d.goals || {},
     adr,
     counts: {
       total: rows.length,
@@ -179,7 +180,16 @@ function ownerBadge(code) {
 function renderHeader(D, d) {
   $("#greet").textContent = `${greeting()}, Khánh`;
   $("#today").textContent = fmtVN(D.today);
-  $("#asof").textContent = `Dữ liệu chốt ngày ${fmtVN(d.as_of)}`;
+  // HEARTBEAT: nói trang CŨ BAO NHIÊU NGÀY, không chỉ ngày chốt. "Chốt ngày
+  // 23/11" không cho biết hôm nay là 24/11 hay 23/12 — người đọc phải tự tính,
+  // và không ai tính. (docs/50 §2: Paperclip gọi đây là heartbeat.)
+  const ageDays = Math.floor((Date.parse(todayISO()) - Date.parse(d.as_of)) / 86400000);
+  $("#asof").textContent = ageDays <= 0
+    ? `Dữ liệu chốt hôm nay · ${fmtVN(d.as_of)}`
+    : `Dữ liệu chốt ${fmtVN(d.as_of)} · cũ ${ageDays} ngày`;
+  $("#asof").title = ageDays > 7
+    ? "Sổ việc chưa được cập nhật quá 7 ngày — con số trên trang có thể đã lạc hậu"
+    : "";
 }
 
 function renderKpis(D) {
@@ -245,6 +255,14 @@ function taskRow(row, D) {
   const t = el("div", "t-title", row.title);
   c2.append(t);
   const meta = el("div", "t-meta");
+  // MỤC TIÊU trước, tài liệu sau: câu hỏi "để làm gì" quan trọng hơn "đọc ở đâu".
+  // Nhãn lấy từ sổ mục tiêu (docs/06), không gõ tay trên trang.
+  if (row.goal) {
+    const goalName = (D.goals && D.goals[row.goal]) || row.goal;
+    const g = el("span", "t-goal", `${row.goal} · ${goalName}`);
+    g.title = row.goal_basis || "";
+    meta.append(g);
+  }
   meta.append(el("span", null, row.source_doc || row.source || ""));
   if (row.blocked_by?.length) meta.append(el("span", "t-ask", `· chờ ${row.blocked_by.join(", ")}`));
   c2.append(meta);

@@ -6,6 +6,19 @@
   "register": "pm/action-register.json"
  },
  "as_of": "2026-11-23",
+ "register_sha256": "c8d8fa4f9efbd2cc",
+ "goals": {
+  "M01": "Foundation, Auth, RLS & Ops",
+  "M02": "Dev Studio & Secure ZIP Pipeline",
+  "M03": "Isolated Edge Runtime & Game SDK",
+  "M04": "Poki Play Portal & Inspector",
+  "M05": "Poki 3-Stage Fit & Build Diff",
+  "M06": "Version Arena (Blind Duel & Elo)",
+  "M07": "Notcoin PoP, SPARK, Squads & SIWS",
+  "M08": "Solana Programs & Indexer",
+  "M09": "Launchpad UI, Rewards, Ads & CLI"
+ },
+ "goals_source": "docs/06-implementation-roadmap.md §1 — sơ đồ M01→M09",
  "adr": {
   "items": [
    {
@@ -1549,7 +1562,9 @@
    "stakeholder": [
     "LXK"
    ],
-   "blocked_by_note": "Ràng buộc biên S_LP thuộc hồ sơ đường cong; nếu P8 chọn dịch-vụ-kiểm-định-first thì thứ tự sửa spec đổi"
+   "blocked_by_note": "Ràng buộc biên S_LP thuộc hồ sơ đường cong; nếu P8 chọn dịch-vụ-kiểm-định-first thì thứ tự sửa spec đổi",
+   "goal": "M08",
+   "goal_basis": "ràng buộc biên S_LP nằm trong validate_launch — chương trình on-chain của launchpad"
   },
   {
    "id": "P2",
@@ -1569,7 +1584,9 @@
    "blocked_by": [],
    "stakeholder": [
     "LXK"
-   ]
+   ],
+   "goal": "M08",
+   "goal_basis": "cùng họ: root Merkle theo giờ là quyết định chi phí rent của chương trình on-chain"
   },
   {
    "id": "P3",
@@ -1589,7 +1606,9 @@
    "blocked_by": [],
    "stakeholder": [
     "AGENT"
-   ]
+   ],
+   "goal": "M01",
+   "goal_basis": "ghim phiên bản Python cho cổng CI là hạ tầng vận hành, không phải tính năng"
   },
   {
    "id": "P4",
@@ -1611,7 +1630,9 @@
    "blocked_by": [],
    "stakeholder": [
     "AGENT"
-   ]
+   ],
+   "goal": "M01",
+   "goal_basis": "cổng là hạ tầng đo; M01 là module Foundation & Ops"
   },
   {
    "id": "P5",
@@ -1633,7 +1654,9 @@
    "blocked_by": [],
    "stakeholder": [
     "AGENT"
-   ]
+   ],
+   "goal": "M08",
+   "goal_basis": "biên (★) trên mô hình escrow là số học của chương trình on-chain"
   },
   {
    "id": "P6",
@@ -1655,7 +1678,9 @@
    "blocked_by": [],
    "stakeholder": [
     "AGENT"
-   ]
+   ],
+   "goal": "M01",
+   "goal_basis": "bốn bất biến chưa có mã kiểm là nợ hạ tầng kiểm chứng"
   },
   {
    "id": "P7",
@@ -1675,7 +1700,9 @@
    "blocked_by": [],
    "stakeholder": [
     "AGENT"
-   ]
+   ],
+   "goal": "M01",
+   "goal_basis": "thống nhất tên cờ là vệ sinh công cụ CI"
   },
   {
    "id": "P8",
@@ -1695,7 +1722,9 @@
    "blocked_by": [],
    "stakeholder": [
     "LXK"
-   ]
+   ],
+   "goal": "M09",
+   "goal_basis": "chọn thứ tự sản phẩm quyết định M09 (launchpad) hay dịch-vụ-kiểm-định đi trước"
   },
   {
    "id": "P9",
@@ -1718,7 +1747,9 @@
    "stakeholder": [
     "LXK"
    ],
-   "blocked_by_note": "Không tách được trước khi P8 chọn thứ tự sản phẩm"
+   "blocked_by_note": "Không tách được trước khi P8 chọn thứ tự sản phẩm",
+   "goal": "M09",
+   "goal_basis": "Trust Stamp và báo cáo chẩn đoán là hai mục doanh thu của M09"
   },
   {
    "id": "P10",
@@ -1741,7 +1772,9 @@
    "stakeholder": [
     "AGENT"
    ],
-   "blocked_by_note": "Viết cổng trước khi tách hai sản phẩm là canh một thứ không tồn tại (docs/41 §7)"
+   "blocked_by_note": "Viết cổng trước khi tách hai sản phẩm là canh một thứ không tồn tại (docs/41 §7)",
+   "goal": "M09",
+   "goal_basis": "cổng canh điểm công khai thuộc lớp phần thưởng của M09"
   },
   {
    "id": "P11",
@@ -1764,7 +1797,9 @@
    "stakeholder": [
     "LXK"
    ],
-   "blocked_by_note": "Không trả lời được khi chưa chọn thứ tự sản phẩm"
+   "blocked_by_note": "Không trả lời được khi chưa chọn thứ tự sản phẩm",
+   "goal": "M09",
+   "goal_basis": "điều kiện dừng 500 người chơi/tuần là tiêu chí của sản phẩm M09"
   },
   {
    "id": "P12",
@@ -1784,7 +1819,9 @@
    "blocked_by": [],
    "stakeholder": [
     "LXK"
-   ]
+   ],
+   "goal": "M06",
+   "goal_basis": "KOL wave gắn với Arena — M06"
   },
   {
    "id": "P13",
@@ -1805,7 +1842,9 @@
    "blocked_by_note": "",
    "stakeholder": [
     "LXK"
-   ]
+   ],
+   "goal": "M01",
+   "goal_basis": "kỷ luật ADR và chữ ký là quản trị dự án, thuộc hạ tầng Foundation"
   }
  ],
  "people": {

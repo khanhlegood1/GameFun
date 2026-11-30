@@ -183,6 +183,29 @@ const run = async () => {
     const dup = texts.filter((x) => x === code + code || (x.length === 4 && x.slice(2) === code));
     ok(dup.length === 0, `mã người "${code}" bị lặp thành "${dup[0]}" — phải hiện TÊN, không hiện mã hai lần`);
   }
+  // (★) MỤC TIÊU (docs/50 §1): mỗi dòng việc phải nói nó phục vụ module nào,
+  // và nhãn phải lấy từ sổ mục tiêu — không phải chuỗi gõ tay trong app.js.
+  const goalNodes = byId("task-body").all((n) => n.className === "t-goal");
+  const openWithGoal = open.filter((a) => a.goal);
+  ok(goalNodes.length === openWithGoal.length,
+    `vẽ ${goalNodes.length} nhãn mục tiêu, sổ có ${openWithGoal.length} việc có goal`);
+  for (const a of openWithGoal) {
+    const want = `${a.goal} · ${data.goals[a.goal]}`;
+    ok(goalNodes.some((n) => n.textContent === want),
+      `việc ${a.id} có goal ${a.goal} nhưng không dòng nào hiện "${want}"`);
+  }
+
+  // (★) HEARTBEAT (docs/50 §2): nhãn ngày phải nói được ĐỘ CŨ, không chỉ ngày chốt.
+  // Một trang ghi "chốt 23/11" mà không nói hôm nay là ngày nào thì buộc người
+  // đọc phải tự trừ — và không ai trừ.
+  const asofNode = byId("asof");
+  ok(asofNode !== null, "không tìm thấy #asof — heartbeat không vẽ ra");
+  if (asofNode) {
+    const asofText = asofNode.textContent;
+    ok(/cũ \d+ ngày|chốt hôm nay/.test(asofText),
+      `nhãn ngày "${asofText}" không nói được độ cũ — phải có "cũ N ngày" hoặc "chốt hôm nay"`);
+  }
+
   const nameShown = byId("task-body").all((n) => n.className === "owner-name").map((n) => n.textContent);
   const expected = Object.values(data.people || {}).map((p) => p.name);
   for (const nm of expected) {

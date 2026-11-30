@@ -20,6 +20,7 @@ Chạy: python3 scripts/gen_portal_data.py [--check]
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pathlib
 import re
@@ -317,6 +318,14 @@ def build() -> dict:
         "$schema_version": 1,
         "generated_from": {"adr_dir": "portal/docs/08-adr", "register": "pm/action-register.json"},
         "as_of": reg["as_of"],
+        # HEARTBEAT (docs/50 §2): `as_of` là ngày sổ việc được CẬP NHẬT LẦN CUỐI,
+        # không phải ngày trang được dựng. Một bảng điều khiển không nói được mình
+        # cũ bao nhiêu ngày là một bảng điều khiển buộc người đọc phải tin.
+        # Paperclip (MIT) gọi khái niệm này là *heartbeat*: biết một agent còn sống,
+        # đang rảnh, hay đã kẹt. Ở đây là: biết dữ liệu còn mới hay đã nguội.
+        "register_sha256": hashlib.sha256(REGISTER.read_bytes()).hexdigest()[:16],
+        "goals": reg.get("goals") or {},
+        "goals_source": reg.get("goals_source") or "",
         "adr": {
             "items": items + absent,
             "counts": {
